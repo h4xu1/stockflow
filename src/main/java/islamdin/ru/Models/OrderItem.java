@@ -29,6 +29,10 @@ public class OrderItem {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "variant_id")
+    private ProductVariant variant;
+
     // Количество купленного товара
     @Column(name = "quantity", nullable = false)
     private int quantity;

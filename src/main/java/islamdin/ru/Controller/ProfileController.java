@@ -2,9 +2,8 @@ package islamdin.ru.Controller;
 
 
 import islamdin.ru.Models.Dto.MyProfileDto;
-import islamdin.ru.Models.Profile;
-import islamdin.ru.Models.Role;
-import islamdin.ru.Repository.ProfileRepository;
+import islamdin.ru.Models.Dto.UpdateProfileRequest;
+import jakarta.validation.Valid;
 import islamdin.ru.Service.ProfileService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,6 +28,13 @@ public class ProfileController {
         Long userId = Long.valueOf(jwt.getSubject());
 
         return profileService.getMyProfile(userId);
+    }
+
+    @PutMapping("/me")
+    public MyProfileDto updateMe(@AuthenticationPrincipal Jwt jwt,
+                                 @Valid @RequestBody UpdateProfileRequest request) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return profileService.updateMyProfile(userId, request);
     }
 
     @GetMapping("/{id}")

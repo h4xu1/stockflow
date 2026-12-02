@@ -4,6 +4,7 @@ package islamdin.ru.Service;
 import islamdin.ru.Models.*;
 import islamdin.ru.Models.Dto.OrderResponseDto;
 import islamdin.ru.Models.Dto.OrderItemResponseDto;
+import islamdin.ru.Models.Dto.CheckoutRequest;
 import islamdin.ru.Repository.CartRepository;
 import islamdin.ru.Repository.OrderRepository;
 import islamdin.ru.Repository.UserRepository;
@@ -24,7 +25,7 @@ public class OrderService {
     private final UserRepository userRepository;
 
     @Transactional
-    public OrderResponseDto checkout(Long userId) {
+    public OrderResponseDto checkout(Long userId, CheckoutRequest request) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
@@ -41,6 +42,12 @@ public class OrderService {
         Order order = new Order();
         order.setUser(user);
         order.setStatus(OrderStatus.NEW);
+        order.setRecipientFirstName(request.recipientFirstName().trim());
+        order.setRecipientLastName(request.recipientLastName().trim());
+        order.setContactPhone(request.phone().trim());
+        order.setContactEmail(request.email().trim());
+        order.setDeliveryAddress(request.deliveryAddress().trim());
+        order.setComment(request.comment() == null ? null : request.comment().trim());
 
         List<OrderItem> orderItems = new ArrayList<>();
         BigDecimal totalPrice = BigDecimal.ZERO;
@@ -49,8 +56,13 @@ public class OrderService {
 
             Product product = cartItem.getProduct();
             int quantity = cartItem.getQuantity();
+            ProductVariant variant = cartItem.getVariant();
+            if (!product.getVariants().isEmpty() && variant == null) {
+                throw new RuntimeException("Не выбран вариант товара: " + product.getName());
+            }
+            int available = variant == null ? product.getQuantity() : variant.getStock();
 
-            if (quantity <= 0 || product.getQuantity() < quantity) {
+            if (quantity <= 0 || available < quantity) {
                 throw new RuntimeException(
                         "Недостаточно товара на складе: " + product.getName()
                 );
@@ -59,17 +71,20 @@ public class OrderService {
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
             orderItem.setProduct(product);
+            orderItem.setVariant(variant);
             orderItem.setQuantity(quantity);
-            orderItem.setPriceAtOrder(product.getPrice());
+            BigDecimal itemPrice = variant != null && variant.getPrice() != null ? variant.getPrice() : product.getPrice();
+            orderItem.setPriceAtOrder(itemPrice);
 
             orderItems.add(orderItem);
 
-            BigDecimal subtotal = product.getPrice()
+            BigDecimal subtotal = itemPrice
                     .multiply(BigDecimal.valueOf(quantity));
 
             totalPrice = totalPrice.add(subtotal);
 
-            product.setQuantity(product.getQuantity() - quantity);
+            if (variant == null) product.setQuantity(product.getQuantity() - quantity);
+            else variant.setStock(variant.getStock() - quantity);
         }
 
         order.setItems(orderItems);
@@ -127,6 +142,12 @@ public class OrderService {
                 order.getId(),
                 order.getUser().getId(),
                 order.getUser().getUsername(),
+                order.getRecipientFirstName(),
+                order.getRecipientLastName(),
+                order.getContactPhone(),
+                order.getContactEmail(),
+                order.getDeliveryAddress(),
+                order.getComment(),
                 order.getCreatedAt(),
                 order.getStatus(),
                 order.getTotalPrice(),
@@ -138,6 +159,10 @@ public class OrderService {
         return new OrderItemResponseDto(
                 item.getId(),
                 item.getProduct().getId(),
+                item.getVariant() == null ? null : item.getVariant().getId(),
+                item.getVariant() == null ? null : item.getVariant().getSize(),
+                item.getVariant() == null ? null : item.getVariant().getNumericSize(),
+                item.getVariant() == null ? null : item.getVariant().getColor(),
                 item.getProduct().getName(),
                 item.getQuantity(),
                 item.getPriceAtOrder()

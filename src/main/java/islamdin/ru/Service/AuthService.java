@@ -67,7 +67,20 @@ public class AuthService {
         // 4. Создаём профиль
         Profile profile = new Profile();
         profile.setUser(user);
-        profile.setFullName(request.fullName());
+        String firstName = request.firstName();
+        String lastName = request.lastName();
+        if ((firstName == null || firstName.isBlank()) && (lastName == null || lastName.isBlank())) {
+            if (request.fullName() == null || request.fullName().isBlank())
+                throw new IllegalArgumentException("First name and last name are required");
+            String[] parts = request.fullName().trim().split("\\s+", 2);
+            firstName = parts[0];
+            lastName = parts.length > 1 ? parts[1] : "";
+        }
+        if (firstName == null || firstName.isBlank() || lastName == null || lastName.isBlank())
+            throw new IllegalArgumentException("First name and last name are required");
+        profile.setFirstName(firstName.trim());
+        profile.setLastName(lastName.trim());
+        profile.setFullName((firstName.trim() + " " + lastName.trim()).trim());
         profileRepository.save(profile);
 
         // 5. Сразу выдаём токен — юзер залогинен после регистрации

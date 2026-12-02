@@ -19,7 +19,9 @@ public record RegisterRequest(
         @Size(min = 8, max = 72)
         String password,
 
-        @NotBlank(message = "Full name is required")
         @Size(max = 150)
-        String fullName
+        String fullName,
+
+        @Size(max = 80) String firstName,
+        @Size(max = 80) String lastName
 ) {}

@@ -2,6 +2,7 @@ package islamdin.ru.Service;
 
 import islamdin.ru.Models.Dto.MyProfileDto;
 import islamdin.ru.Models.Dto.PublicProfileDto;
+import islamdin.ru.Models.Dto.UpdateProfileRequest;
 import islamdin.ru.Models.Profile;
 import islamdin.ru.Models.Role;
 import islamdin.ru.Models.User;
@@ -9,8 +10,10 @@ import islamdin.ru.Repository.ProfileRepository;
 import islamdin.ru.Repository.RoleRepository;
 import islamdin.ru.Repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class ProfileService {
 
     private final ProfileRepository profileRepository;
@@ -50,6 +53,15 @@ public class ProfileService {
         return toPrivateDTO(profile);
     }
 
+    public MyProfileDto updateMyProfile(Long userId, UpdateProfileRequest request) {
+        Profile profile = profileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found"));
+        profile.setFirstName(request.firstName().trim());
+        profile.setLastName(request.lastName().trim());
+        profile.setPhone(request.phone() == null ? null : request.phone().trim());
+        return toPrivateDTO(profileRepository.save(profile));
+    }
+
     public Object getProfile(
             Long profileId,
             Long currentUserId
@@ -78,6 +90,7 @@ public class ProfileService {
                 profile.getId(),
                 profile.getUser().getUsername(),
                 profile.getFullName()
+                ,profile.getFirstName(), profile.getLastName()
 
         );
     }
@@ -90,6 +103,7 @@ public class ProfileService {
                 profile.getUser().getUsername(),
                 profile.getUser().getEmail(),
                 profile.getFullName()
+                ,profile.getFirstName(), profile.getLastName(), profile.getPhone()
 
         );
     }

@@ -30,11 +30,12 @@ public class CartController {
     public CartResponse addItem(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam Long productId,
+            @RequestParam(required = false) Long variantId,
             @RequestParam int quantity
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
 
-        cartService.addItem(userId, productId, quantity);
+        cartService.addItem(userId, productId, variantId, quantity);
 
         return cartService.getCartResponse(userId);
     }
@@ -44,10 +45,11 @@ public class CartController {
     public CartResponse removeItem(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId
+            , @RequestParam(required = false) Long variantId
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
 
-        cartService.removeItem(userId, productId);
+        cartService.removeItem(userId, productId, variantId);
 
         return cartService.getCartResponse(userId);
     }
@@ -57,6 +59,7 @@ public class CartController {
     public CartResponse updateItemQuantity(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId,
+            @RequestParam(required = false) Long variantId,
             @RequestParam int quantity
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
@@ -64,6 +67,7 @@ public class CartController {
         cartService.updateItemQuantity(
                 userId,
                 productId,
+                variantId,
                 quantity
         );
 
