@@ -27,15 +27,6 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    // Получатель фиксируется в заказе, даже если профиль позже изменится.
-    @Column(name = "recipient_first_name", length = 80)
-    private String recipientFirstName;
-
-    @Column(name = "recipient_last_name", length = 80)
-    private String recipientLastName;
-
-    @Column(name = "contact_phone", length = 30)
-    private String contactPhone;
 
     @Column(name = "contact_email", length = 255)
     private String contactEmail;
@@ -43,8 +34,6 @@ public class Order {
     @Column(name = "delivery_address", length = 500)
     private String deliveryAddress;
 
-    @Column(name = "customer_comment", length = 2000)
-    private String comment;
 
     // Дата и время создания заказа
     @Column(name = "created_at", nullable = false, updatable = false)

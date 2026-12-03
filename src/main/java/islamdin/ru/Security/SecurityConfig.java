@@ -89,11 +89,27 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+        var config = new org.springframework.web.cors.CorsConfiguration();
+        config.setAllowedOrigins(java.util.List.of("http://127.0.0.1:5500", "http://localhost:5500"));
+        config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+        config.setAllowedHeaders(java.util.List.of("*"));
+        config.setAllowCredentials(true);
+
+        var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
     // ────────────────────────────────────────────────
     // БИН 5: правила доступа — сердце конфигурации
     // ────────────────────────────────────────────────
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+
 
         // Как достать роли из токена?
         // По умолчанию Spring ищет claim "scope" и добавляет префикс "SCOPE_".
@@ -108,6 +124,7 @@ public class SecurityConfig {
         jwtConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
         http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 // CSRF — защита от атак через браузерные куки.
                 // У нас нет кук и сессий (токен в заголовке) → не нужна, выключаем.
                 .csrf(csrf -> csrf.disable())
@@ -129,6 +146,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                                 .requestMatchers("/api/profiles/me").authenticated()
+
+                                .requestMatchers("/uploads/**").permitAll()
 
 // Получение заказов только авторизованным пользователям
                                 .requestMatchers("/order/my").authenticated()

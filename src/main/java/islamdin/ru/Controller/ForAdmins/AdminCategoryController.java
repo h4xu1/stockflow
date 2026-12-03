@@ -17,11 +17,14 @@ public class AdminCategoryController {
     private final CategoryService service;
 
     @GetMapping public List<Category> all() { return service.findAll(); }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Category create(@Valid @RequestBody Category category) { return service.create(category); }
+
     @PutMapping("/{id}")
     public Category update(@PathVariable Long id, @Valid @RequestBody Category category) { return service.update(id, category); }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { service.delete(id); }

@@ -1,4 +1,3 @@
-
 package islamdin.ru.Controller;
 
 import islamdin.ru.Models.Dto.CartResponse;
@@ -17,11 +16,8 @@ public class CartController {
 
     // Получить корзину текущего пользователя
     @GetMapping
-    public CartResponse getCart(
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+    public CartResponse getCart(@AuthenticationPrincipal Jwt jwt) {
         Long userId = Long.valueOf(jwt.getSubject());
-
         return cartService.getCartResponse(userId);
     }
 
@@ -30,13 +26,10 @@ public class CartController {
     public CartResponse addItem(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam Long productId,
-            @RequestParam(required = false) Long variantId,
-            @RequestParam int quantity
+            @RequestParam(defaultValue = "1") int quantity
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
-
-        cartService.addItem(userId, productId, variantId, quantity);
-
+        cartService.addItem(userId, productId, quantity);
         return cartService.getCartResponse(userId);
     }
 
@@ -45,12 +38,9 @@ public class CartController {
     public CartResponse removeItem(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId
-            , @RequestParam(required = false) Long variantId
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
-
-        cartService.removeItem(userId, productId, variantId);
-
+        cartService.removeItem(userId, productId);
         return cartService.getCartResponse(userId);
     }
 
@@ -59,18 +49,10 @@ public class CartController {
     public CartResponse updateItemQuantity(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId,
-            @RequestParam(required = false) Long variantId,
             @RequestParam int quantity
     ) {
         Long userId = Long.valueOf(jwt.getSubject());
-
-        cartService.updateItemQuantity(
-                userId,
-                productId,
-                variantId,
-                quantity
-        );
-
+        cartService.updateItemQuantity(userId, productId, quantity);
         return cartService.getCartResponse(userId);
     }
 }

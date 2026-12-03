@@ -4,11 +4,8 @@ import java.math.BigDecimal;
 
 public record CartItemResponse(
         Long productId,
-        Long variantId,
-        String size,
-        String numericSize,
-        String color,
         String productName,
+        String imageUrl,
         BigDecimal price,
         int quantity,
         BigDecimal subtotal

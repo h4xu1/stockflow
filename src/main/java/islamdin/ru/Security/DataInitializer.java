@@ -1,8 +1,10 @@
 package islamdin.ru.Security;
 
+import islamdin.ru.Models.Category;
 import islamdin.ru.Models.Profile;
 import islamdin.ru.Models.Role;
 import islamdin.ru.Models.User;
+import islamdin.ru.Repository.CategoryRepository;
 import islamdin.ru.Repository.ProfileRepository;
 import islamdin.ru.Repository.RoleRepository;
 import islamdin.ru.Repository.UserRepository;
@@ -12,6 +14,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -22,6 +25,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final ProfileRepository profileRepository;
+    private final CategoryRepository categoryRepository;
 
     @Value("${app.admin.username}")
     private String adminUsername;
@@ -45,7 +49,20 @@ public class DataInitializer implements CommandLineRunner {
             roleRepository.save(adminRole);
         }
 
+        if (categoryRepository.count() == 0) {
+            List<String> defaultCategories = List.of(
+                    "Верх",
+                    "Низ",
+                    "Обувь",
+                    "Аксессуары"
+            );
 
+            for (String categoryName : defaultCategories) {
+                Category category = new Category();
+                category.setName(categoryName); // Если поле называется иначе (например, title), замените setName
+                categoryRepository.save(category);
+            }
+        }
         if (userRepository.findByUsername(adminUsername).isEmpty()) {
             Role userRole = roleRepository.findByName("ROLE_USER").orElseThrow();
             Role adminRole = roleRepository.findByName("ROLE_ADMIN").orElseThrow();

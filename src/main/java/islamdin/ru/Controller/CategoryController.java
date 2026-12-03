@@ -15,7 +15,7 @@ public class CategoryController {
     private final CategoryService service;
 
     @GetMapping
-    public List<Category> allActive() {
-        return service.findAll().stream().filter(Category::isActive).toList();
+    public List<Category> all() {
+        return service.findAll();
     }
 }

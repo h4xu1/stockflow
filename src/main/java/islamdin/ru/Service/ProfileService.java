@@ -56,9 +56,6 @@ public class ProfileService {
     public MyProfileDto updateMyProfile(Long userId, UpdateProfileRequest request) {
         Profile profile = profileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
-        profile.setFirstName(request.firstName().trim());
-        profile.setLastName(request.lastName().trim());
-        profile.setPhone(request.phone() == null ? null : request.phone().trim());
         return toPrivateDTO(profileRepository.save(profile));
     }
 
@@ -90,7 +87,7 @@ public class ProfileService {
                 profile.getId(),
                 profile.getUser().getUsername(),
                 profile.getFullName()
-                ,profile.getFirstName(), profile.getLastName()
+
 
         );
     }
@@ -103,7 +100,6 @@ public class ProfileService {
                 profile.getUser().getUsername(),
                 profile.getUser().getEmail(),
                 profile.getFullName()
-                ,profile.getFirstName(), profile.getLastName(), profile.getPhone()
 
         );
     }

@@ -23,10 +23,6 @@ public class CartItem {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "variant_id")
-    private ProductVariant variant;
-
     @Column(nullable = false)
     private int quantity;
 }
