@@ -25,6 +25,11 @@ public class CategoryService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Категория не найдена"));
     }
 
+    public Category findByName(String name) {
+        return repository.findByNameIgnoreCase(name.trim())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Категория не найдена"));
+    }
+
     @Transactional
     public Category create(Category category) {
         String cleanName = category.getName().trim();
