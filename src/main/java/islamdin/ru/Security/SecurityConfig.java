@@ -150,7 +150,7 @@ public class SecurityConfig {
                                 .requestMatchers("/uploads/**").permitAll()
 
 // Получение заказов только авторизованным пользователям
-                                .requestMatchers("/order/my").authenticated()
+                                .requestMatchers("/order/**").authenticated()
 
                                 .anyRequest().permitAll()
                 )

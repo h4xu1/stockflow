@@ -71,7 +71,7 @@ public class CartService {
         return cart;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CartResponse getCartResponse(Long userId) {
         Cart cart = getCart(userId);
 
