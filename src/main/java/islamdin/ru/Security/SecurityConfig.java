@@ -147,6 +147,8 @@ public class SecurityConfig {
 
                                 .requestMatchers("/api/profiles/me").authenticated()
 
+                                .requestMatchers("/api/favorites", "/api/favorites/**").authenticated()
+
                                 .requestMatchers("/uploads/**").permitAll()
 
 // Получение заказов только авторизованным пользователям

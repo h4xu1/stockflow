@@ -1,8 +1,10 @@
 package islamdin.ru.Service;
 
 import islamdin.ru.Models.Product;
+import islamdin.ru.Repository.FavoriteRepository;
 import islamdin.ru.Repository.ProductsRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -10,9 +12,11 @@ import java.util.List;
 public class ProductService {
 
     private final ProductsRepository productsRepository;
+    private final FavoriteRepository favoriteRepository;
 
-    public ProductService(ProductsRepository productsRepository) {
+    public ProductService(ProductsRepository productsRepository, FavoriteRepository favoriteRepository) {
         this.productsRepository = productsRepository;
+        this.favoriteRepository = favoriteRepository;
     }
 
     public List<Product> getAllProducts() {
@@ -41,10 +45,12 @@ public class ProductService {
         return productsRepository.save(existing);
     }
 
+    @Transactional
     public void deleteProduct(Long id) {
         if (!productsRepository.existsById(id)) {
             throw new ProductNotFoundException("Товар с id " + id + " не найден");
         }
+        favoriteRepository.deleteAllByProductId(id);
         productsRepository.deleteById(id);
     }
 
