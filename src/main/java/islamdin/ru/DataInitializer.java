@@ -1,4 +1,4 @@
-package islamdin.ru.Security;
+package islamdin.ru;
 
 import islamdin.ru.Models.Category;
 import islamdin.ru.Models.Profile;
@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Set;
-
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
@@ -27,13 +26,13 @@ public class DataInitializer implements CommandLineRunner {
     private final ProfileRepository profileRepository;
     private final CategoryRepository categoryRepository;
 
-    @Value("${app.admin.username}")
+    @Value("${ADMIN_USERNAME}")
     private String adminUsername;
 
-    @Value("${app.admin.email}")
+    @Value("${ADMIN_EMAIL}")
     private String adminEmail;
 
-    @Value("${app.admin.password}")
+    @Value("${ADMIN_PASSWORD}")
     private String adminPassword;
 
     @Override
