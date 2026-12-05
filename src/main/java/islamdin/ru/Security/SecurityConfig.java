@@ -54,9 +54,9 @@ public class SecurityConfig {
         return new SecretKeySpec(decoded, "HmacSHA256");
     }
 
-    // ────────────────────────────────────────────────
+
     // БИН 2: Decoder — проверяет входящие токены
-    // ────────────────────────────────────────────────
+
     @Bean
     public JwtDecoder jwtDecoder(SecretKey jwtKey) {
         // Параметр jwtKey Spring подставит сам — это бин сверху.
@@ -68,9 +68,9 @@ public class SecurityConfig {
                 .build();
     }
 
-    // ────────────────────────────────────────────────
+
     // БИН 3: Encoder — создаёт (подписывает) новые токены
-    // ────────────────────────────────────────────────
+
     @Bean
     public JwtEncoder jwtEncoder(SecretKey jwtKey) {
         // ImmutableSecret — "вот ключ, он не меняется".
@@ -78,9 +78,9 @@ public class SecurityConfig {
         return new NimbusJwtEncoder(new ImmutableSecret<>(jwtKey));
     }
 
-    // ────────────────────────────────────────────────
+
     // БИН 4: PasswordEncoder — хеширование паролей
-    // ────────────────────────────────────────────────
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         // BCrypt: необратимый хеш + случайная "соль" внутри.
@@ -103,9 +103,6 @@ public class SecurityConfig {
         return source;
     }
 
-    // ────────────────────────────────────────────────
-    // БИН 5: правила доступа — сердце конфигурации
-    // ────────────────────────────────────────────────
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
