@@ -29,6 +29,8 @@ services:
       dockerfile: Dockerfile
     container_name: isla-app
     restart: unless-stopped
+    volumes:
+      - ./uploads:/app/uploads
 
     depends_on:
       postgres:
