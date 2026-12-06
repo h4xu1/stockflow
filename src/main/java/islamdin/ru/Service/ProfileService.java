@@ -12,6 +12,8 @@ import islamdin.ru.Repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class ProfileService {
@@ -102,6 +104,10 @@ public class ProfileService {
                 profile.getFullName()
 
         );
+    }
+
+    public List<Profile> findAllProfiles() {
+        return profileRepository.findAll();
     }
 
     public MyProfileDto getFullProfileById(Long profileId) {
