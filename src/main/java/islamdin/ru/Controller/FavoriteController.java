@@ -1,6 +1,6 @@
 package islamdin.ru.Controller;
 
-import islamdin.ru.Models.Product;
+import islamdin.ru.Models.Dto.FavoriteProductDto;
 import islamdin.ru.Service.FavoriteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,12 +22,12 @@ public class FavoriteController {
     private final FavoriteService favoriteService;
 
     @GetMapping
-    public List<Product> getFavorites(@AuthenticationPrincipal Jwt jwt) {
+    public List<FavoriteProductDto> getFavorites(@AuthenticationPrincipal Jwt jwt) {
         return favoriteService.getFavorites(currentUserId(jwt));
     }
 
     @PostMapping("/{productId}")
-    public List<Product> addFavorite(
+    public List<FavoriteProductDto> addFavorite(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId
     ) {
@@ -35,7 +35,7 @@ public class FavoriteController {
     }
 
     @DeleteMapping("/{productId}")
-    public List<Product> removeFavorite(
+    public List<FavoriteProductDto> removeFavorite(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long productId
     ) {

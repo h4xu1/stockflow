@@ -1,5 +1,7 @@
 package islamdin.ru.Service;
 
+import islamdin.ru.Models.Category;
+import islamdin.ru.Models.Dto.FavoriteProductDto;
 import islamdin.ru.Models.Favorite;
 import islamdin.ru.Models.Product;
 import islamdin.ru.Models.User;
@@ -10,9 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -30,7 +32,7 @@ class FavoriteServiceTests {
             new FavoriteService(favoriteRepository, userRepository, productService);
 
     @Test
-    void getFavoritesReturnsProductsForRequestedUser() {
+    void getFavoritesMapsProductsToResponseDtosForRequestedUser() {
         User user = user(7L);
         Product product = product(23L);
         Favorite favorite = favorite(user, product);
@@ -38,10 +40,10 @@ class FavoriteServiceTests {
         when(userRepository.findById(7L)).thenReturn(Optional.of(user));
         when(favoriteRepository.findAllByUserId(7L)).thenReturn(List.of(favorite));
 
-        List<Product> result = favoriteService.getFavorites(7L);
+        List<FavoriteProductDto> result = favoriteService.getFavorites(7L);
 
         assertEquals(1, result.size());
-        assertSame(product, result.get(0));
+        assertEquals(FavoriteProductDto.from(product), result.get(0));
     }
 
     @Test
@@ -55,12 +57,12 @@ class FavoriteServiceTests {
         when(favoriteRepository.existsByUserIdAndProductId(7L, 23L)).thenReturn(false);
         when(favoriteRepository.findAllByUserId(7L)).thenReturn(List.of(favorite));
 
-        List<Product> result = favoriteService.addFavorite(7L, 23L);
+        List<FavoriteProductDto> result = favoriteService.addFavorite(7L, 23L);
 
         verify(favoriteRepository).save(argThat(saved ->
                 saved.getUser() == user && saved.getProduct() == product));
         assertEquals(1, result.size());
-        assertSame(product, result.get(0));
+        assertEquals(FavoriteProductDto.from(product), result.get(0));
     }
 
     @Test
@@ -85,7 +87,7 @@ class FavoriteServiceTests {
         when(userRepository.findById(7L)).thenReturn(Optional.of(user));
         when(favoriteRepository.findAllByUserId(7L)).thenReturn(List.of());
 
-        List<Product> result = favoriteService.removeFavorite(7L, 23L);
+        List<FavoriteProductDto> result = favoriteService.removeFavorite(7L, 23L);
 
         verify(favoriteRepository).deleteByUserIdAndProductId(7L, 23L);
         assertEquals(List.of(), result);
@@ -112,6 +114,16 @@ class FavoriteServiceTests {
     private static Product product(Long id) {
         Product product = new Product();
         product.setId(id);
+        product.setName("Свитер");
+        product.setDescription("Тёплый свитер");
+        product.setPrice(new BigDecimal("2490.00"));
+        product.setSize("M");
+        product.setImageUrl("/uploads/sweater.jpg");
+        product.setQuantity(4);
+        Category category = new Category();
+        category.setId(3L);
+        category.setName("Верх");
+        product.setCategory(category);
         return product;
     }
 

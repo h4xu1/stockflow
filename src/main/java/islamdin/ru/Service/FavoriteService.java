@@ -1,6 +1,7 @@
 package islamdin.ru.Service;
 
 import islamdin.ru.Models.Favorite;
+import islamdin.ru.Models.Dto.FavoriteProductDto;
 import islamdin.ru.Models.Product;
 import islamdin.ru.Models.User;
 import islamdin.ru.Repository.FavoriteRepository;
@@ -22,13 +23,13 @@ public class FavoriteService {
     private final ProductService productService;
 
     @Transactional(readOnly = true)
-    public List<Product> getFavorites(Long userId) {
+    public List<FavoriteProductDto> getFavorites(Long userId) {
         requireUser(userId);
         return findFavoriteProducts(userId);
     }
 
     @Transactional
-    public List<Product> addFavorite(Long userId, Long productId) {
+    public List<FavoriteProductDto> addFavorite(Long userId, Long productId) {
         User user = requireUser(userId);
         Product product = productService.getProductById(productId);
 
@@ -43,7 +44,7 @@ public class FavoriteService {
     }
 
     @Transactional
-    public List<Product> removeFavorite(Long userId, Long productId) {
+    public List<FavoriteProductDto> removeFavorite(Long userId, Long productId) {
         requireUser(userId);
         favoriteRepository.deleteByUserIdAndProductId(userId, productId);
         return findFavoriteProducts(userId);
@@ -54,10 +55,11 @@ public class FavoriteService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
     }
 
-    private List<Product> findFavoriteProducts(Long userId) {
+    private List<FavoriteProductDto> findFavoriteProducts(Long userId) {
         return favoriteRepository.findAllByUserId(userId)
                 .stream()
                 .map(Favorite::getProduct)
+                .map(FavoriteProductDto::from)
                 .toList();
     }
 }
