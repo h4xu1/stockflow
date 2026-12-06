@@ -1,10 +1,14 @@
 package islamdin.ru.Service;
 
 import islamdin.ru.Models.Product;
+import islamdin.ru.Repository.CartItemRepository;
 import islamdin.ru.Repository.FavoriteRepository;
+import islamdin.ru.Repository.OrderItemRepository;
 import islamdin.ru.Repository.ProductsRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -13,10 +17,19 @@ public class ProductService {
 
     private final ProductsRepository productsRepository;
     private final FavoriteRepository favoriteRepository;
+    private final CartItemRepository cartItemRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public ProductService(ProductsRepository productsRepository, FavoriteRepository favoriteRepository) {
+    public ProductService(
+            ProductsRepository productsRepository,
+            FavoriteRepository favoriteRepository,
+            CartItemRepository cartItemRepository,
+            OrderItemRepository orderItemRepository
+    ) {
         this.productsRepository = productsRepository;
         this.favoriteRepository = favoriteRepository;
+        this.cartItemRepository = cartItemRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     public List<Product> getAllProducts() {
@@ -50,7 +63,14 @@ public class ProductService {
         if (!productsRepository.existsById(id)) {
             throw new ProductNotFoundException("Товар с id " + id + " не найден");
         }
+        if (orderItemRepository.existsByProductId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Нельзя удалить товар, который уже есть в оформленном заказе"
+            );
+        }
         favoriteRepository.deleteAllByProductId(id);
+        cartItemRepository.deleteAllByProductId(id);
         productsRepository.deleteById(id);
     }
 
