@@ -29,7 +29,12 @@ public class ProductController {
         return ResponseEntity.ok(product);
     }
 
-
+    @GetMapping("/searchByNameAndSize")
+    public List<Product> getProductByNameAndSize(
+            @RequestParam String name,
+            @RequestParam String size) {
+            return service.getProductByNameAndSize(name, size);
+    }
 
 
     // Поиск по названию

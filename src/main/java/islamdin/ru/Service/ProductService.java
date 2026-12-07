@@ -31,7 +31,9 @@ public class ProductService {
         this.cartItemRepository = cartItemRepository;
         this.orderItemRepository = orderItemRepository;
     }
-
+    public List<Product> getProductByNameAndSize(String name, String size) {
+        return productsRepository.findByNameAndSizeIgnoreCase(name, size);
+    }
     public List<Product> getAllProducts() {
         return productsRepository.findAll();
     }
@@ -54,6 +56,7 @@ public class ProductService {
         existing.setCategory(updatedProduct.getCategory());
         existing.setQuantity(updatedProduct.getQuantity());
         existing.setSize(updatedProduct.getSize());
+        existing.setComposition(updatedProduct.getComposition());
 
         return productsRepository.save(existing);
     }

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 
@@ -16,4 +17,5 @@ public interface ProductsRepository extends JpaRepository<Product,Long> {
     List<Product> findAllByNameContainingIgnoreCase(String name);
 
     List<Product> findAllByCategory_NameIgnoreCase(String categoryName);
+    List<Product> findByNameAndSizeIgnoreCase(String name, String size);
 }

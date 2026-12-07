@@ -28,6 +28,9 @@ public class Product {
     @Column(name = "product_price", precision = 19, scale = 2, nullable = false)
     private BigDecimal price;
 
+    @Column(name = "product_composition")
+    private String composition;
+
     @Column(name = "size")
     private String size;
 
